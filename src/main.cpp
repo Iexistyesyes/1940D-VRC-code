@@ -24,8 +24,8 @@
                                 2 // horizontal drift is 2 (for now)
     );
     pros::Imu imu(4);
-    pros::Rotation vertical_encoder(5);
-    pros::Rotation horizontal_encoder(6);
+    pros::Rotation vertical_encoder(15);
+    pros::Rotation horizontal_encoder(14);
     // lemlib::TrackingWheel horizontal_tracking_wheel(&horizontal_encoder, lemlib::Omniwheel::NEW_2, 0.75); // horizontal tracking wheel, 2.
     lemlib::TrackingWheel vertical_tracking_wheel(&vertical_encoder, lemlib::Omniwheel::NEW_275, 0);
     lemlib::OdomSensors sensors(&vertical_tracking_wheel, // vertical tracking wheel 1, set to null
@@ -67,7 +67,7 @@
     pros::Controller controller(pros::E_CONTROLLER_MASTER);
     pros::MotorGroup Cascade({-11, 20}, pros::MotorGearset::blue); // cascade motors on ports 1, 8
     pros::Motor Claw({7}, pros::MotorGearset::green);
-    pros::Optical opticalSensor(8);
+    pros::Optical opticalSensor(6);
     pros::Motor Togglemotor({13}, pros::MotorGearset::green);
     pros::adi::Pneumatics ToggleSolenoid('A', false);
     int toggleBlock = 0;
@@ -146,6 +146,8 @@ void initialize() {
             {"HEADING", [] { return (double)chassis.getPose().theta; }, "%.1f°"},
             {"CASC POS", [] { return Cascade.get_position(); }},
             {"CLAW POS", [] { return Claw.get_position(); }},
+            // what the auto toggle's optical sensor sees. A red -- means it isn't answering on port 6
+            {"OPT HUE", [] { return opticalSensor.get_hue(); }},
         });
 
     // underglow on 3-wire ports A and B (LED count + brightness are in include/underglow.hpp).
@@ -187,6 +189,7 @@ void initialize() {
     // The robot will calibrate in the background while your UI is fully functional.
     chassis.calibrate(); 
     Cascade.set_zero_position(0);
+    opticalSensor.set_led_pwm(100);
 }
 
     /**
@@ -222,7 +225,32 @@ void initialize() {
     
     }
     void Left_Quad() {
-
+        chassis.setPose(-60, -10, 135);
+        chassis.moveToPoint(-54.3, -15.7, 900);
+        chassis.waitUntilDone();
+        // drop matchload · Smooth Bezier Spline Arc to (-32.2, -3.9, 135°) · Smooth Bezier Spline Arc to (-38.7, -5.8, 135°)
+        Claw.move_voltage(12000);
+        pros::delay(300);
+        Claw.brake();
+        chassis.moveToPose(-38.7, -5.8, 135, 1900, {.forwards = false, .earlyExitRange = 6});
+        chassis.waitUntilDone();
+        chassis.moveToPose(-29.5, -17.8, 135, 1200);
+        chassis.waitUntilDone();
+        // pin collected
+        Claw.move_voltage(-12000);
+        pros::delay(600);
+        Claw.brake();
+        chassis.moveToPose(-32.4, -32.9, 135.51, 1200);
+        chassis.waitUntilDone();
+        Claw.move_voltage(6000);
+        chassis.moveToPose(-21, -21.1, 245, 1450, {.forwards = false});
+        chassis.waitUntilDone();
+        chassis.moveToPose(-41.1, -41.1, 225.31, 1600);
+        chassis.waitUntilDone();
+        Claw.move_voltage(-12000);
+        pros::delay(1100);
+        chassis.moveToPose(-43.3, -58.8, 270, 2200, {.forwards = false}); // Smooth Bezier Spline Arc to (-43.3, -58.8, 270°)
+        chassis.waitUntilDone();
     }
     void Skills() {
 
@@ -278,6 +306,72 @@ void initialize() {
      * task, not resume it from where it left off.
      */
 
+    // AUTO TOGGLE: spins the toggle motor 180° each time the optical sensor (port 6) sees a block of
+    // our alliance colour (picked on the brain's ALLIANCE tab).
+    // To tune: plug into the computer, run `pros terminal` and hold a block in front of the sensor.
+    // It prints hue, saturation and proximity 4 times a second while something is close.
+    const int OBJECT_THRESHOLD = 100;     // proximity 0-255, higher = closer. Lower it if blocks pass further away
+    const double MIN_SATURATION = 0.25;   // 0-1. Grey / white things are below this
+    const double RED_LOW_MIN = 0;
+    const double RED_LOW_MAX = 20;
+    const double RED_HIGH_MIN = 340;
+    const double RED_HIGH_MAX = 360;
+    const double BLUE_MIN = 190;
+    const double BLUE_MAX = 250;
+    const uint32_t TOGGLE_LOCKOUT_MS = 400; // ignore the sensor this long after a toggle, so one block can't trigger it twice
+
+    void autoToggleLoop() {
+        // the sensor's white LED is off by default, and without it the colour of a block reads badly
+        // (low saturation, wrong hue), so nothing ever counted as a block
+        opticalSensor.set_led_pwm(100);
+        // by default it only takes a new reading every 100 ms, and a block can go past faster than that
+        opticalSensor.set_integration_time(20);
+
+        bool wasMatching = false;
+        uint32_t lastToggle = 0;
+        uint32_t lastPrint = 0;
+        while (true) {
+            double hue = opticalSensor.get_hue();
+            double saturation = opticalSensor.get_saturation();
+            int proximity = opticalSensor.get_proximity();
+
+            bool objectDetected =
+                proximity > OBJECT_THRESHOLD &&
+                saturation > MIN_SATURATION &&
+                std::isfinite(hue);
+            bool matchingColour = false;
+
+            if (objectDetected) {
+                if (selector::alliance() == selector::Alliance::RED) {
+                    matchingColour =
+                        (hue >= RED_LOW_MIN && hue <= RED_LOW_MAX) ||
+                        (hue >= RED_HIGH_MIN && hue <= RED_HIGH_MAX);
+                } else {
+                    matchingColour = hue >= BLUE_MIN && hue <= BLUE_MAX;
+                }
+            }
+
+            bool toggled = false;
+            if (matchingColour && !wasMatching && pros::millis() - lastToggle >= TOGGLE_LOCKOUT_MS) {
+                Togglemotor.move_relative(180, 100);
+                lastToggle = pros::millis();
+                toggled = true;
+            }
+            wasMatching = matchingColour;
+
+            if (toggled || (proximity > OBJECT_THRESHOLD / 2 && pros::millis() - lastPrint >= 250)) {
+                printf("toggle: hue %.0f  sat %.2f  prox %d  -> %s\n", hue, saturation, proximity,
+                       toggled             ? "TOGGLED"
+                       : matchingColour    ? "match (waiting)"
+                       : !objectDetected   ? (proximity <= OBJECT_THRESHOLD ? "too far" : "too grey")
+                                           : "not our colour");
+                lastPrint = pros::millis();
+            }
+
+            pros::delay(20);
+        }
+    }
+
     int drivething2;
     void opcontrol() {
         int CascadeMove = 0;
@@ -290,17 +384,19 @@ void initialize() {
             bool wasMatching = false;
             const int OBJECT_THRESHOLD = 100;
             const double MIN_SATURATION = 0.25;
-            const double RED_LOW_MIN = 0;
-            const double RED_LOW_MAX = 20;
-            const double RED_HIGH_MIN = 340;
-            const double RED_HIGH_MAX = 360;
-            const double BLUE_MIN = 190;
-            const double BLUE_MAX = 250;
+            const double RED_LOW_MIN = 2;
+            const double RED_LOW_MAX = 12;
+            const double RED_HIGH_MIN = 22;
+            const double RED_HIGH_MAX = 12;
+            const double BLUE_MIN = 205;
+            const double BLUE_MAX = 215;
+            const double BLUE_LOW_MIN = 195;
+            const double BLUE_LOW_MAX = 205;
             while (true) {
                 double hue = opticalSensor.get_hue();
                 double saturation = opticalSensor.get_saturation();
                 int proximity = opticalSensor.get_proximity();
-
+                printf("Hue: %f, Saturation: %f, Proximity: %d\n", hue, saturation, proximity);
                 bool objectDetected =
                     proximity > OBJECT_THRESHOLD &&
                     saturation > MIN_SATURATION &&
@@ -316,11 +412,14 @@ void initialize() {
 
                     else if (selector::alliance() == selector::Alliance::BLUE) {
                         matchingColour =
-                            hue >= BLUE_MIN && hue <= BLUE_MAX;
+                            (hue >= BLUE_MIN && hue <= BLUE_MAX) || 
+                            (hue >= BLUE_LOW_MIN && hue <= BLUE_LOW_MAX);
                     }
                 }
                 if (matchingColour && !wasMatching) {
-                    Togglemotor.move_relative(180, 100);
+                    Togglemotor.move_absolute(180, 100);
+                    Togglemotor.set_zero_position(0);
+                    printf("Matching color detected! Moving motor to 180 degrees.\n");
                 }
 
                 wasMatching = matchingColour;
@@ -346,7 +445,7 @@ void initialize() {
                 Claw.move_voltage(-12000);
             } else {
                 Claw.brake();
-            }
+            } 
             if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_B)) {
                 if (toggleBlock == 0) {
                     ToggleSolenoid.set_value(true);
@@ -359,7 +458,7 @@ void initialize() {
             if (Cascade.get_position() < 0) {
                 CascadeMove = pros::millis() + 1000;
                 if (pros::millis() < CascadeMove) {
-                    Cascade.move_voltage(6000);
+                    Cascade.move_voltage(4000);
                     pros::delay(25);
                 }
             }

@@ -17,7 +17,10 @@ EXTRA_CFLAGS=
 EXTRA_CXXFLAGS=
 
 # Set to 1 to enable hot/cold linking
-USE_PACKAGE:=0
+# Keep this at 1: with 0 (one monolith file) the linker leaves out LVGL's
+# start-up code, the screen never starts, and the auton selector crashes the
+# brain with a DATA ABORT in "User Initialization (PROS)".
+USE_PACKAGE:=1
 
 # Add libraries you do not wish to include in the cold image here
 # EXCLUDE_COLD_LIBRARIES:= $(FWDIR)/your_library.a
