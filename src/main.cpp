@@ -67,7 +67,7 @@
     pros::Controller controller(pros::E_CONTROLLER_MASTER);
     pros::MotorGroup Cascade({-11, 20}, pros::MotorGearset::blue); // cascade motors on ports 1, 8
     pros::Motor Claw({7}, pros::MotorGearset::green);
-    pros::Optical opticalSensor(8);
+    pros::Optical opticalSensor(6);
     pros::Motor Togglemotor({13}, pros::MotorGearset::green);
     pros::adi::Pneumatics ToggleSolenoid('A', false);
     int toggleBlock = 0;
