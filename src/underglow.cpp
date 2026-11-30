@@ -11,8 +11,8 @@
 namespace underglow {
 namespace {
 
-hitlib::LedStrand leftStrip({{LEFT_PORT, LEDS_PER_SIDE, LEFT_REVERSED}});
-hitlib::LedStrand rightStrip({{RIGHT_PORT, LEDS_PER_SIDE, RIGHT_REVERSED}});
+hitlib::LedStrand leftStrip({{'B', LEDS_PER_SIDE, false}});
+hitlib::LedStrand rightStrip({{'c', LEDS_PER_SIDE, false}});
 hitlib::LedGroup strips;
 
 // HitLib holds the 3-wire bus for 12 ms per strip it updates, so two moving strips need 24 ms a frame.
