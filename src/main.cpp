@@ -113,8 +113,6 @@
 		pros::lcd::clear_line(2);
 	}
     }
-
-
 void initialize() {
         left_motors.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
         right_motors.set_brake_mode_all(pros::E_MOTOR_BRAKE_COAST);
@@ -125,9 +123,9 @@ void initialize() {
     selector::init(
         // autons: 12 fit on a page, add more and page arrows show up
         {
+            {"SKILLS", "Programming skills run. Starts at (0, 65) facing 270.", Skills},            
             {"RIGHT QUAD", "Right side quad. Starts at (0, 65) facing 0.", Right_Quad},
             {"LEFT QUAD", "Left side quad. Starts at (61.8, 9.1) facing -135.", Left_Quad},
-            {"SKILLS", "Programming skills run. Starts at (0, 65) facing 270.", Skills},
             {"Right Quad No stack", "Same as right quad without the second pin and cup", RightQuadNoStack},
             {"PID TEST", "Drives 24 in forward with moveToPose for PID tuning.", pidTest},
             {"NONE", "Does nothing. Robot stays still.", nullptr},
@@ -185,30 +183,28 @@ void initialize() {
         }
     });
 
+
+    
     // 3. RUN CALIBRATION AFTER THE TASK STARTS
     // The robot will calibrate in the background while your UI is fully functional.
     chassis.calibrate(); 
     Cascade.set_zero_position(0);
     opticalSensor.set_led_pwm(100);
 }
-
     /**
      * Runs while the robot is in the disabled state of Field Management System or
      * the VEX Competition Switch, following either autonomous or opcontrol. When
      * the robot is enabled, this task will exit.
      */
-
     void disabled() {
         //skills
         Claw.move_absolute(1000,127);
         //normal
         // Claw.move_absolute(0,127);
     }
-
     void MotionChainTest() {
         chassis.setPose(0, 0, 0);
     } 
-
     void RightQuadNoStack() {
 
     }
@@ -227,23 +223,142 @@ void initialize() {
     }
     void Left_Quad() {
         chassis.setPose(60, 0, 0);
-        chassis.moveToPoint(59,0, 500);
+        Cascade.move_relative(450, 800);
+        chassis.moveToPoint(60, 2.4, 2000);
         chassis.waitUntilDone();
-        Togglemotor.move_voltage(6000);
-        pros::delay(500);
-        Togglemotor.brake();
-        Cascade.move_voltage(7000);
-        pros::delay(500);
-        Cascade.brake();
-        chassis.moveToPoint(50, 0, 2000);
+        Togglemotor.move_relative(180, 2000);
+        pros::delay(300);
+        Togglemotor.tare_position();
+        Togglemotor.move_absolute(180, 2000);
+        pros::delay(300);
+        Cascade.move_relative(600, 800);
+        chassis.moveToPoint(60, 15, 2000);
+        chassis.turnToHeading(90, 1000, {maxSpeed: 60});
+        chassis.moveToPoint(79.5, 15, 1000);
         chassis.waitUntilDone();
-        chassis.moveToPose(-44, -12, 270, 1500);
+        Cascade.move_relative(-400, 800);
+        pros::delay(400);
+        Claw.move_voltage(12000);
+        pros::delay(400);
+        chassis.moveToPoint(58, 15, 21000, {.forwards = false});
+        chassis.waitUntilDone();
+        Claw.brake();
+        Cascade.move_relative(-500, 800);
+        chassis.turnToHeading(45, 800, {.maxSpeed = 60});
+        chassis.waitUntilDone();
+        Claw.move_velocity(-12000);
+        chassis.moveToPoint(80, 36, 5000, {.forwards = true, .maxSpeed = 40});
+        chassis.waitUntilDone();
+        pros::delay(600);
+        Cascade.move_relative(1500, 800);
+        chassis.turnToHeading(150, 900,{.maxSpeed = 60});
+        chassis.waitUntilDone();
+        chassis.moveToPoint(84, 20, 5000, {.forwards = true, .maxSpeed = 60});
+        chassis.waitUntilDone();
+        pros::delay(400);
+        Cascade.move_relative(-1000, 300);
+        pros::delay(400);
+        Claw.move_voltage(12000);
     }
     void Skills() {
-
-    }
-
-
+        chassis.setPose(60, 0, 0);
+        Cascade.move_relative(450, 800);
+        chassis.moveToPoint(60, 2.43, 2000);
+        chassis.waitUntilDone();
+        Togglemotor.move_relative(180, 2000);
+        pros::delay(300);
+        Togglemotor.tare_position();
+        Togglemotor.move_absolute(180, 2000);
+        pros::delay(300);
+        Cascade.move_relative(600, 800);
+        chassis.moveToPoint(60, 14, 2000);
+        chassis.turnToHeading(88, 1500, {maxSpeed: 60});
+        chassis.moveToPoint(78.5, 14, 1000);
+        chassis.waitUntilDone();
+        Cascade.move_relative(-550, 800);
+        pros::delay(400);
+        Claw.move_voltage(12000); // score pre load
+        pros::delay(400);
+        chassis.moveToPoint(57.5, 15, 21000, {.forwards = false});
+        chassis.waitUntilDone();
+        Claw.brake();
+        Cascade.move_relative(-500, 800);
+        chassis.turnToHeading(45, 800, {.maxSpeed = 60});
+        chassis.waitUntilDone();
+        Claw.move_velocity(-12000); // first cup and pin
+        chassis.moveToPoint(78, 36, 5000, {.forwards = true, .maxSpeed = 40});
+        chassis.waitUntilDone();
+        pros::delay(600);
+        Cascade.move_relative(1500, 800);
+        chassis.turnToHeading(149, 900,{.maxSpeed = 60});
+        chassis.waitUntilDone();
+        chassis.moveToPoint(84, 20, 5000, {.forwards = true, .maxSpeed = 60});
+        chassis.waitUntilDone();
+        pros::delay(400);
+        Cascade.move_relative(-1000, 300);
+        pros::delay(600);
+        Claw.move_voltage(12000); // score first pin and cup
+        chassis.moveToPoint(80, 48, 3000, {.forwards = false, .maxSpeed = 60}); 
+        chassis.waitUntilDone();
+        Cascade.move_relative(-500, 800);
+        Claw.move_voltage(-12000); // pickup second pin and cup
+        chassis.moveToPoint(107, 19, 4000, {.maxSpeed = 70});
+        chassis.waitUntilDone();
+        pros::delay(500);
+        Cascade.move_relative(2300, 800);
+        chassis.moveToPose(85, 16, 270, 2000);
+        chassis.waitUntilDone();
+        pros::delay(400);
+        Cascade.move_relative(-1300, 800);
+        pros::delay(400);
+        Claw.move_voltage(12000); // score second pin and cup
+        pros::delay(400);
+        chassis.moveToPose(125, 15, 180, 3000,{.forwards = false});
+        chassis.waitUntilDone();
+        Cascade.move_relative(-1300, 800);
+        pros::delay(800);
+        Claw.move_voltage(-12000); // matchload third pin and cup
+        chassis.tank(40, 40);
+        pros::delay(650);
+        chassis.tank(0,0);
+        pros::delay(200);
+        chassis.tank(-30, -30);
+        pros::delay(1000);
+        chassis.tank(0,0);
+        pros::delay(100);
+        chassis.turnToHeading(270, 1000);
+        Cascade.move_relative(4000, 800);
+        chassis.moveToPoint(90, 17, 2000,{.maxSpeed = 50});
+        chassis.waitUntilDone();
+        pros::delay(300);
+        Cascade.move_relative(-1400, 500);
+        pros::delay(500);
+        Claw.move_velocity(12000);
+        pros::delay(1100);
+        chassis.moveToPoint(125, 17, 2000,{.forwards = false});
+        chassis.waitUntilDone();
+        chassis.turnToHeading(180, 1000);
+        chassis.waitUntilDone();
+        Cascade.move_relative(-2300,400);
+        pros::delay(1000);
+        Claw.move_voltage(-12000);
+        chassis.moveToPoint(125, 2, 2000);
+        chassis.waitUntilDone();
+        chassis.moveToPoint(125, 15, 1000, {.forwards = false});
+        chassis.waitUntilDone();
+        chassis.turnToHeading(270, 1000);
+        Cascade.move_relative(4000, 800);
+        chassis.waitUntilDone();
+        chassis.moveToPoint(90, 18, 2000,{.maxSpeed = 50});
+        chassis.waitUntilDone();
+        pros::delay(300);
+        Cascade.move_relative(-1400, 500);
+        pros::delay(500);
+        Claw.move_velocity(12000);
+        pros::delay(1100);
+        chassis.moveToPoint(125, 17, 2000,{.forwards = false});
+        chassis.waitUntilDone();
+    }   
     /**
      * Runs after initialize(), and before autonomous when connected to the Field
      * Management System or the VEX Competition Switch. This is intended for
@@ -332,7 +447,7 @@ void initialize() {
                 bool toggled = false;
                 if (!matchingColour && !wasMatching && proximity > OBJECT_THRESHOLD && (pros::millis() - lastToggle >= TOGGLE_LOCKOUT_MS)) {
                     Togglemotor.tare_position();
-                    Togglemotor.move_relative(175, 2000);
+                    Togglemotor.move_absolute(180, 2000);
                     lastToggle = pros::millis();
                     toggled = true;
                 }
@@ -374,9 +489,9 @@ void initialize() {
             int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
             chassis.arcade(leftY, RightX, false, 0.75);
             if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-                Cascade.move_voltage(-12000);
+                Cascade.move_velocity(-12000);
             } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-                Cascade.move_voltage(12000);
+                Cascade.move_velocity(12000);
             } else {
                 Cascade.brake();
             }
