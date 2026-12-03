@@ -187,6 +187,7 @@ void initialize() {
         while (true) {
             printf("X: %f\n", chassis.getPose().x); // x
             printf("Y: %f\n", chassis.getPose().y); // y
+            pros::delay(50);
         }
     }
     
