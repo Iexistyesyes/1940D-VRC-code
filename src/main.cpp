@@ -246,7 +246,7 @@ void initialize() {
         pros::delay(400);
         Claw.move_voltage(12000);
         pros::delay(400);
-        chassis.moveToPoint(58, 15, 21000, {.forwards = false});
+        chassis.moveToPoint(58, 15, 2000, {.forwards = false});
         chassis.waitUntilDone();
         Claw.brake();
         Cascade.move_relative(-500, 800);
@@ -285,7 +285,7 @@ void initialize() {
         pros::delay(400);
         Claw.move_voltage(12000); // score pre load
         pros::delay(400);
-        chassis.moveToPoint(57.5, 15, 21000, {.forwards = false});
+        chassis.moveToPoint(58, 15, 2000, {.forwards = false});
         chassis.waitUntilDone();
         Claw.brake();
         Cascade.move_relative(-500, 800);
