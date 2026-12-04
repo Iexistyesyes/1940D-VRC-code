@@ -183,13 +183,6 @@ void initialize() {
         }
     });
 
-    pros::task debug_task([&]) {
-        while (true) {
-            printf("X: %f\n", chassis.getPose().x); // x
-            printf("Y: %f\n", chassis.getPose().y); // y
-            pros::delay(50);
-        }
-    }
     
     // 3. RUN CALIBRATION AFTER THE TASK STARTS
     // The robot will calibrate in the background while your UI is fully functional.
