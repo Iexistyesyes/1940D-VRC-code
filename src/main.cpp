@@ -262,69 +262,67 @@ void initialize() {
     void Skills() {
         chassis.setPose(60, 0, 0);
         Cascade.move_relative(450, 800);
-        chassis.moveToPoint(60, 2.43, 2000);
+        chassis.moveToPoint(60, 2.425, 2000);
         chassis.waitUntilDone();
         Togglemotor.move_relative(180, 2000);
         pros::delay(300);
         Togglemotor.tare_position();
         Togglemotor.move_absolute(180, 2000);
         pros::delay(300);
-        Cascade.move_relative(600, 800);
+        Cascade.move_relative(575, 800);
         chassis.moveToPoint(60, 14, 2000);
         chassis.turnToHeading(88, 1500, {maxSpeed: 60});
-        chassis.moveToPoint(78.5, 14, 1000);
+        chassis.moveToPoint(78, 14, 1000);
         chassis.waitUntilDone();
-        Cascade.move_relative(-550, 800);
+        Cascade.move_relative(-600, 800);
         pros::delay(400);
         Claw.move_voltage(12000); // score pre load
         pros::delay(400);
-        chassis.moveToPoint(58, 15, 2000, {.forwards = false});
+        chassis.moveToPoint(57, 15, 2000, {.forwards = false});
         chassis.waitUntilDone();
         Claw.brake();
         Cascade.move_relative(-500, 800);
         chassis.turnToHeading(45, 800, {.maxSpeed = 60});
         chassis.waitUntilDone();
         Claw.move_velocity(-12000); // first cup and pin
-        chassis.moveToPoint(78, 36, 5000, {.forwards = true, .maxSpeed = 40});
+        chassis.moveToPoint(81, 35, 5000, {.forwards = true, .maxSpeed = 40});
         chassis.waitUntilDone();
         pros::delay(600);
         Cascade.move_relative(1500, 800);
         chassis.turnToHeading(149, 900,{.maxSpeed = 60});
         chassis.waitUntilDone();
-        chassis.moveToPoint(84, 20, 5000, {.forwards = true, .maxSpeed = 60});
+        chassis.moveToPoint(84, 19, 5000, {.forwards = true, .maxSpeed = 60});
         chassis.waitUntilDone();
         pros::delay(400);
         Cascade.move_relative(-1000, 300);
         pros::delay(600);
         Claw.move_voltage(12000); // score first pin and cup
-        chassis.moveToPoint(80, 48, 3000, {.forwards = false, .maxSpeed = 60}); 
+        chassis.moveToPoint(80, 48, 3000, {.forwards = false, .maxSpeed = 50}); 
         chassis.waitUntilDone();
-        Cascade.move_relative(-500, 800);
+        Cascade.move_relative(-550, 800);
         Claw.move_voltage(-12000); // pickup second pin and cup
-        chassis.moveToPoint(107, 19, 4000, {.maxSpeed = 70});
+        chassis.moveToPoint(106, 19, 5000, {.maxSpeed = 55});
         chassis.waitUntilDone();
         pros::delay(500);
         Cascade.move_relative(2300, 800);
-        chassis.moveToPose(85, 16, 270, 2000);
+        chassis.turnToHeading(270, 600);
+        chassis.moveToPoint(82, 15, 2000);
         chassis.waitUntilDone();
         pros::delay(400);
         Cascade.move_relative(-1300, 800);
         pros::delay(400);
         Claw.move_voltage(12000); // score second pin and cup
         pros::delay(400);
+        //first matchload
         chassis.moveToPose(125, 15, 180, 3000,{.forwards = false});
         chassis.waitUntilDone();
-        Cascade.move_relative(-1300, 800);
+        Cascade.move_relative(-1200, 800);
         pros::delay(800);
         Claw.move_voltage(-12000); // matchload third pin and cup
-        chassis.tank(40, 40);
-        pros::delay(650);
-        chassis.tank(0,0);
-        pros::delay(200);
-        chassis.tank(-30, -30);
-        pros::delay(1000);
-        chassis.tank(0,0);
-        pros::delay(100);
+        chassis.moveToPoint(125, -2, 1000);
+        chassis.waitUntilDone();
+        chassis.moveToPoint(125, 15, 1000, {.forwards = false});
+        chassis.waitUntilDone();
         chassis.turnToHeading(270, 1000);
         Cascade.move_relative(4000, 800);
         chassis.moveToPoint(90, 17, 2000,{.maxSpeed = 50});
@@ -334,18 +332,19 @@ void initialize() {
         pros::delay(500);
         Claw.move_velocity(12000);
         pros::delay(1100);
-        chassis.moveToPoint(125, 17, 2000,{.forwards = false});
+        //second matchload
+        chassis.moveToPoint(125.2, 17, 2000,{.forwards = false});
         chassis.waitUntilDone();
         chassis.turnToHeading(180, 1000);
         chassis.waitUntilDone();
-        Cascade.move_relative(-2300,400);
+        Cascade.move_relative(-2200,400);
         pros::delay(1000);
         Claw.move_voltage(-12000);
-        chassis.moveToPoint(125, 2, 2000);
+        chassis.moveToPoint(125.2, 0, 2000);
         chassis.waitUntilDone();
-        chassis.moveToPoint(125, 15, 1000, {.forwards = false});
+        chassis.moveToPoint(125.2, 15, 1000, {.forwards = false});
         chassis.waitUntilDone();
-        chassis.turnToHeading(270, 1000);
+        chassis.turnToHeading(270, 1400);
         Cascade.move_relative(4000, 800);
         chassis.waitUntilDone();
         chassis.moveToPoint(90, 18, 2000,{.maxSpeed = 50});
@@ -355,8 +354,35 @@ void initialize() {
         pros::delay(500);
         Claw.move_velocity(12000);
         pros::delay(1100);
+        chassis.moveToPoint(125.6, 17, 2000,{.forwards = false});
+        chassis.waitUntilDone();
+        // third matchload
+        chassis.turnToHeading(180, 1000);
+        chassis.waitUntilDone();
+        Cascade.move_relative(-2900,400);
+        pros::delay(1000);
+        Claw.move_voltage(-12000);
+        chassis.moveToPoint(125.6, -2, 2000);
+        chassis.waitUntilDone();
+        chassis.moveToPoint(125.6, 15, 1000, {.forwards = false});
+        chassis.waitUntilDone();
+        chassis.turnToHeading(270, 1400);
+        Cascade.move_relative(5500, 800);
+        chassis.waitUntilDone();
+        pros::delay(1000);
+        chassis.moveToPoint(90, 18, 2000,{.maxSpeed = 50});
+        chassis.waitUntilDone();
+        pros::delay(300);
+        Cascade.move_relative(-1400, 500);
+        pros::delay(500);
+        Claw.move_velocity(12000);
+        pros::delay(1100);
         chassis.moveToPoint(125, 17, 2000,{.forwards = false});
         chassis.waitUntilDone();
+        Claw.move_velocity(0);
+        Cascade.move_absolute(0, 400);
+        chassis.moveToPoint(0,110, 3000);
+
     }   
     /**
      * Runs after initialize(), and before autonomous when connected to the Field
